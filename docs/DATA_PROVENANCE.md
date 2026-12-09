@@ -24,3 +24,7 @@ Résultat vérifié par `consolidate.py` : 1 044 848 lignes, 0 facture dans les 
 Lignes en trop : 6 544 (feuille 1 conservée) et 5 268 (feuille 2), soit environ 1 %.
 Raison : impossible de distinguer double saisie et double scan (horodatage à la minute, pas d'identifiant de ligne).
 Un test de robustesse avec et sans dédoublonnage sera fait plus tard.
+
+## Conservation
+Le fichier original est conservé dans `data/raw/` et exclu du dépôt Git (`.gitignore`).
+La conversion en Parquet est une étape technique de préparation, pas un nettoyage.
