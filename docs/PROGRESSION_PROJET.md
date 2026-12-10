@@ -16,3 +16,14 @@
 - Aucune variable calculée avec une information postérieure à la date de prédiction.
 - Prétraitement et sélection de variables ajustés sur l'entraînement uniquement.
 - Les achats de la période future (qui définit l'inactivité) n'entrent jamais dans les variables.
+
+## Amendement 1 (2026-12-11), avant tout modèle
+Constat : à l'horizon 90 jours, la part d'inactifs atteint 68,0 % à la date de
+validation (2011-06-10). Le seuil « 1,5 × part d'inactifs » dépasserait alors 1,
+alors qu'une PR-AUC ne dépasse pas 1. Il est impossible à satisfaire.
+La part d'inactifs de la période de test n'a pas été mesurée.
+
+Nouveau critère (remplace la règle 2) :
+- PR-AUC test ≥ p + 0,25 × (1 − p), p = part d'inactifs de la période de test ;
+- et PR-AUC supérieure à celle d'un modèle de référence fondé sur la seule récence.
+Le coefficient 0,25 est un choix arbitraire, fixé avant tout résultat de modèle.
