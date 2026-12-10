@@ -238,4 +238,4 @@ reports/figures/*
 *.joblib
 *.pkl
 *.parquet
-EOF
+.vscode/
