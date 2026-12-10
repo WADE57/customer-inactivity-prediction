@@ -13,12 +13,15 @@ Une ligne est un achat valide si toutes ces conditions sont vraies :
 Les codes `PADS`, `SP1002` et `DCGS*` restent considérés comme des produits.
 Les espaces en début ou fin de `StockCode` sont retirés avant la comparaison.
 
-## Résultats de l'audit (fichier consolidé, règle sans ADJUST2, TEST002, C3, GIFT)
-- 809 561 lignes avec client ; 788 210 lignes valides ; 36 598 factures valides.
+## Résultats finaux (`clean.py`)
+- 788 206 lignes valides, 36 594 factures et 5 852 clients.
+- 17 642 lignes de retours, pour 2 445 clients.
 - 5 942 clients identifiés, dont 90 sans aucun achat valide.
 - Parmi les 64 clients sans achat valide selon la règle partielle :
   61 n'ont que des annulations (128 lignes), 3 que des lignes à prix nul.
 - 70 lignes à prix nul ont un client connu : elles ne comptent pas comme achat.
+- Un code `47503J ` contient un espace final. Il est conservé sans effet sur
+  le nettoyage grâce au `TRIM(StockCode)` appliqué avant les comparaisons.
 
 ## Choix à tester plus tard
 - Les lignes `M` (Manual, 582 clients) sont exclues par prudence :

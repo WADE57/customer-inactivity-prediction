@@ -47,8 +47,8 @@ print("Retours : lignes", n_ret, "| clients", n_ret_cust)
 print("Lignes invalides dans les achats :", bad)
 
 assert bad == 0, "Des lignes invalides subsistent"
-assert 788_205 <= n_lines <= 788_210, f"Lignes hors bornes : {n_lines}"
-assert 36_593 <= n_inv <= 36_598, f"Factures hors bornes : {n_inv}"
-assert 5_848 <= n_cust <= 5_852, f"Clients hors bornes : {n_cust}"
+assert n_lines == 788_206, f"Lignes inattendues : {n_lines}"
+assert n_inv == 36_594, f"Factures inattendues : {n_inv}"
+assert n_cust == 5_852, f"Clients inattendus : {n_cust}"
 print("Contrôles OK")
 con.close()
