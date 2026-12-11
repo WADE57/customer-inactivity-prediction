@@ -1,0 +1,6 @@
+modele,pr_auc,roc_auc,rappel_top20
+constant,0.5064,0.5,0.207
+reference_recence,0.6382,0.654,0.277
+logreg_12,0.7547,0.7785,0.32
+random_forest,0.7441,0.7716,0.313
+gradient_boosting,0.7569,0.7759,0.325
