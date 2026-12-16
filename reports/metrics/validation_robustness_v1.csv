@@ -1,0 +1,7 @@
+variante,cible,n_train,n_val,part_inactifs_val,pr_auc_logreg_12,pr_auc_reference_recence
+base,inactive_h90,30841,2638,0.506,0.7547,0.6382
+sans_repetitions,inactive_h90,30841,2638,0.506,0.7548,0.6382
+avec_lignes_M,inactive_h90,30937,2639,0.505,0.7531,0.6342
+horizon_60,inactive_h60,30841,2638,0.592,0.8015,0.7088
+horizon_90_train_restreint,inactive_h90,20763,2638,0.506,0.7485,0.6382
+horizon_180_train_restreint,inactive_h180,20763,2638,0.298,0.5868,0.4275
