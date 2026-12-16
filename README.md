@@ -81,6 +81,7 @@ python src/customer_inactivity/data/clean.py
 PYTHONPATH=src python -m customer_inactivity.features.build_dataset
 PYTHONPATH=src python -m customer_inactivity.models.validate
 PYTHONPATH=src python -m customer_inactivity.models.analyze
+PYTHONPATH=src python -m customer_inactivity.models.robustness
 python -m pytest -q
 ```
 
@@ -91,7 +92,8 @@ python -m pytest -q
 ```
 docs/        provenance, règles de nettoyage, décisions et plans datés
 src/customer_inactivity/
-  data/      conversion, consolidation, nettoyage, audits
+  data/      conversion, consolidation, nettoyage
+  audit/     audits de qualité et de la cible (lecture seule)
   features/  variables et jeu de données (sans fuite)
   models/    validation, analyse, robustesse, évaluation du test
 tests/       tests anti-fuite des variables
