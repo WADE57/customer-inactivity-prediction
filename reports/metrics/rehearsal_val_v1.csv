@@ -1,0 +1,2 @@
+date,n,p,pr_auc,ic95_bas,ic95_haut,pr_auc_reference,roc_auc,brier,brier_constant,prob_moyenne,precision_20,rappel_20,lift_20,seuil_critere,critere_atteint
+2011-06-10,2638,0.5064,0.7547,0.7296,0.78,0.6382,0.7785,0.192,0.2503,0.4774,0.8102,0.3196,1.6,0.6298,True
