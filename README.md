@@ -1,2 +1,104 @@
 # customer-inactivity-prediction
+
 Customer inactivity prediction using transactional data, SQL and machine learning on the UCI Online Retail II dataset.
+
+## Objectif
+
+Prédire quels clients d'un détaillant en ligne n'achèteront **rien dans les 90 jours** suivant une date de référence, à partir de leur seul historique d'achats. Il s'agit d'inactivité commerciale, pas de résiliation contractuelle : ce commerce n'a pas d'abonnement.
+
+Le projet insiste sur la méthode : règles fixées avant de voir les résultats, validation dans le temps, absence de fuite d'information, et un jeu de test évalué une seule fois.
+
+## Données
+
+- **Source :** [Online Retail II](https://archive.ics.uci.edu/dataset/502), UCI Machine Learning Repository. Licence CC BY 4.0.
+- **Citation :** Chen, D. (2012). *Online Retail II* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D
+- **Contenu :** 1 067 371 lignes de transactions d'un détaillant britannique, du 1er décembre 2009 au 9 décembre 2011.
+- Les données ne sont pas dans le dépôt. Provenance, empreinte SHA-256 et décisions de nettoyage : [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md) et [`docs/DATA_CLEANING_RULES.md`](docs/DATA_CLEANING_RULES.md).
+
+## Démarche
+
+| Étape | Résultat vérifié |
+|---|---|
+| Consolidation des deux feuilles Excel | Un chevauchement du 1er au 9 décembre 2010 (22 523 lignes identiques dans les deux feuilles) a été retiré : 1 044 848 lignes. |
+| Doublons internes | Environ 1 % des lignes sont répétées. Elles sont conservées, car une double saisie et un double scan sont indiscernables. Un test de robustesse n'y voit aucun effet. |
+| Achats valides | Client identifié, facture non annulée, quantité et prix positifs, hors frais de port, ajustements et bons cadeaux : 788 206 lignes, 36 594 factures, 5 852 clients. 22,5 % des lignes n'ont pas d'identifiant client et sont exclues. |
+| Cible | À une date T, un client est éligible s'il a acheté dans les 180 jours avant T. Il est inactif s'il n'achète rien dans les 90 jours suivants. |
+| Variables | 12 variables (récence, ancienneté, fréquence, montants, produits distincts, retours), calculées avec les seuls achats **antérieurs** à T. Quatre tests automatiques vérifient l'absence de fuite. |
+| Découpage dans le temps | Entraînement : dates T mensuelles du 2010-06-10 au 2011-03-10. Validation : T = 2011-06-10. Test : T = 2011-09-09, évalué une seule fois. |
+
+Les décisions sont documentées avant les résultats, dans l'ordre des commits :
+[`PROGRESSION_PROJET.md`](docs/PROGRESSION_PROJET.md) (règles et critère de réussite), [`DECISION_4_CIBLE.md`](docs/DECISION_4_CIBLE.md), [`MODELLING_PLAN.md`](docs/MODELLING_PLAN.md), [`ANALYSIS_PLAN_V1.md`](docs/ANALYSIS_PLAN_V1.md) et [`ANALYSIS_PLAN_V2.md`](docs/ANALYSIS_PLAN_V2.md).
+
+## Résultats
+
+### Validation (T = 2011-06-10, 2 638 clients, 50,6 % d'inactifs)
+
+| Modèle | PR-AUC | ROC-AUC |
+|---|---|---|
+| Constant | 0,506 | 0,500 |
+| Référence : récence seule | 0,638 | 0,654 |
+| Régression logistique (12 variables) | 0,755 | 0,779 |
+| Forêt aléatoire | 0,744 | 0,772 |
+| Gradient boosting | 0,757 | 0,776 |
+
+Le gradient boosting ne dépasse la régression logistique que de 0,002, moins que le seuil de 0,01 fixé à l'avance : la **régression logistique** est retenue, car plus simple.
+
+### Test (T = 2011-09-09, 2 775 clients, 38,5 % d'inactifs)
+
+| Mesure | Valeur |
+|---|---|
+| PR-AUC | **0,631** (intervalle à 95 % : 0,601 à 0,660) |
+| PR-AUC de la référence (récence seule) | 0,534 |
+| Seuil du critère de réussite | 0,539 |
+| ROC-AUC | 0,757 |
+| Contacter les 20 % de clients les plus à risque | précision 0,678, 35,2 % des inactifs atteints, lift 1,76 |
+
+**Le critère de réussite est atteint** : PR-AUC supérieure à la référence et au seuil `p + 0,25 × (1 − p)`, avec `p` la part d'inactifs du test. Le coefficient 0,25 est un choix arbitraire, fixé avant tout résultat. Le critère initial (1,5 × p) s'est révélé impossible à satisfaire et a été amendé avant tout modèle, ce qui est tracé dans `docs/PROGRESSION_PROJET.md`.
+
+Le test a été évalué une seule fois, avec le script committé au préalable (commit `c369cb1`). Les résultats sont dans [`reports/metrics/`](reports/metrics/).
+
+## Limites
+
+- **Les probabilités ne sont pas calibrées.** Le modèle sous-estimait l'inactivité à la validation (0,477 prédit pour 0,506 observé) et la surestime au test (0,472 pour 0,385). Seul le **classement** des clients est exploitable, pas les probabilités brutes.
+- **Une seule période de test**, de septembre à décembre, haute saison pour un détaillant de cadeaux. Rien n'est démontré pour une autre saison.
+- **Un seul détaillant britannique**, avec beaucoup de grossistes. Le modèle ne se généralise pas à d'autres entreprises.
+- **L'inactivité à 90 jours n'est pas un départ définitif** : 19,4 % des écarts entre deux achats d'un même client dépassent 90 jours.
+- **Le modèle prédit l'inactivité, pas l'effet d'une action de fidélisation.** La simulation de campagne sur la validation (dans `reports/metrics/validation_topk_v1.csv`) repose sur des hypothèses arbitraires de coût et de succès. Elle est illustrative et n'est pas un résultat mesuré.
+- Clients sans identifiant (22,5 % des lignes) exclus.
+
+## Reproduire
+
+Python 3.14.4 ; versions des bibliothèques figées dans `requirements.txt`.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# Placer online_retail_II.xlsx dans data/raw/ (voir docs/DATA_PROVENANCE.md)
+python src/customer_inactivity/data/convert_raw.py
+python src/customer_inactivity/data/consolidate.py
+python src/customer_inactivity/data/clean.py
+PYTHONPATH=src python -m customer_inactivity.features.build_dataset
+PYTHONPATH=src python -m customer_inactivity.models.validate
+PYTHONPATH=src python -m customer_inactivity.models.analyze
+python -m pytest -q
+```
+
+`evaluate_test.py` refuse volontairement de réévaluer le test une fois `reports/metrics/test_v1.csv` présent.
+
+## Structure
+
+```
+docs/        provenance, règles de nettoyage, décisions et plans datés
+src/customer_inactivity/
+  data/      conversion, consolidation, nettoyage, audits
+  features/  variables et jeu de données (sans fuite)
+  models/    validation, analyse, robustesse, évaluation du test
+tests/       tests anti-fuite des variables
+reports/     métriques
+```
+
+## Suites prévues
+
+- Interprétation du modèle (coefficients de la régression logistique).
+- Sauvegarde du modèle et, éventuellement, une application Streamlit.
