@@ -91,6 +91,7 @@ python -m pytest -q
 
 ```
 docs/        provenance, règles de nettoyage, décisions et plans datés
+sql/         requêtes SQL des variables et des étiquettes (exécutées avec DuckDB)
 src/customer_inactivity/
   data/      conversion, consolidation, nettoyage
   audit/     audits de qualité et de la cible (lecture seule)
