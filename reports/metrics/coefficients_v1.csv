@@ -1,0 +1,13 @@
+variable,coef,ic95_bas,ic95_haut,odds_ratio_par_ecart_type,signe_stable
+n_invoices_180d,-0.6105,-1.2621,-0.1579,0.543,True
+n_invoices_total,-0.5832,-0.6909,-0.4749,0.558,True
+avg_basket_180d,-0.4452,-0.9882,-0.0374,0.641,True
+spend_180d,0.4105,-0.1895,1.2429,1.508,False
+n_returns_180d,-0.2486,-0.3462,-0.1352,0.78,True
+return_amount_180d,0.1749,0.0708,0.2752,1.191,True
+tenure_days,0.0893,0.0329,0.1491,1.093,True
+n_products_180d,-0.0827,-0.1351,-0.0314,0.921,True
+n_invoices_90d,-0.0809,-0.1778,0.0349,0.922,False
+n_invoices_30d,-0.0661,-0.1132,-0.0116,0.936,True
+recency_days,0.0246,-0.0507,0.0915,1.025,False
+spend_90d,-0.0192,-0.1152,0.0533,0.981,False
