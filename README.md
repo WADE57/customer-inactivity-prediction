@@ -89,12 +89,15 @@ PYTHONPATH=src python -m customer_inactivity.models.validate
 PYTHONPATH=src python -m customer_inactivity.models.analyze
 PYTHONPATH=src python -m customer_inactivity.models.robustness
 PYTHONPATH=src python -m customer_inactivity.models.coefficients
+PYTHONPATH=src python -m customer_inactivity.models.save_model
 python -m pytest -q
 ```
 
 `evaluate_test.py` refuse volontairement de réévaluer le test une fois `reports/metrics/test_v1.csv` présent. La répétition sur la validation se relance avec `PYTHONPATH=src python -m customer_inactivity.models.evaluate_test 2011-06-10`.
 
 Les tests tournent aussi automatiquement à chaque push et chaque pull request (GitHub Actions, `.github/workflows/ci.yml`), sans les données.
+
+Le modèle V1 (régression logistique entraînée sur le jeu d'entraînement seul) est écrit dans `models/logreg_v1.joblib` par `save_model`, après contrôle qu'il redonne la PR-AUC de validation et les coefficients publiés. Le fichier n'est pas versionné. Un fichier joblib dépend de la version de scikit-learn et ne doit être chargé que s'il provient d'une source de confiance.
 
 ## Structure
 
@@ -105,7 +108,7 @@ src/customer_inactivity/
   data/      conversion, consolidation, nettoyage
   audit/     audits de qualité et de la cible (lecture seule)
   features/  variables et jeu de données (sans fuite)
-  models/    validation, analyse, robustesse, coefficients, évaluation du test
+  models/    validation, analyse, robustesse, coefficients, sauvegarde, évaluation du test
 tests/       tests anti-fuite des variables
 reports/     métriques
 .github/     intégration continue (pytest)
@@ -113,5 +116,5 @@ reports/     métriques
 
 ## Suites prévues
 
-- Sauvegarde du modèle (`joblib`) et, éventuellement, une application Streamlit.
+- Éventuellement, une application Streamlit qui charge `models/logreg_v1.joblib`. Elle devrait afficher un rang ou un niveau de risque plutôt qu'une probabilité, les probabilités n'étant pas calibrées.
 - Piste V2 : retirer les variables redondantes (colinéarité), à valider sans réutiliser le test déjà consommé.
