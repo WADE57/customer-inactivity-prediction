@@ -1,5 +1,7 @@
 # customer-inactivity-prediction
 
+[![CI](https://github.com/WADE57/customer-inactivity-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/WADE57/customer-inactivity-prediction/actions/workflows/ci.yml)
+
 Customer inactivity prediction using transactional data, SQL and machine learning on the UCI Online Retail II dataset.
 
 ## Objectif
@@ -55,7 +57,11 @@ Le gradient boosting ne dépasse la régression logistique que de 0,002, moins q
 
 **Le critère de réussite est atteint** : PR-AUC supérieure à la référence et au seuil `p + 0,25 × (1 − p)`, avec `p` la part d'inactifs du test. Le coefficient 0,25 est un choix arbitraire, fixé avant tout résultat. Le critère initial (1,5 × p) s'est révélé impossible à satisfaire et a été amendé avant tout modèle, ce qui est tracé dans `docs/PROGRESSION_PROJET.md`.
 
-Le test a été évalué une seule fois, avec le script committé au préalable (commit `c369cb1`). Les résultats sont dans [`reports/metrics/`](reports/metrics/).
+Le test a été évalué une seule fois, avec le script committé au préalable (commit `c369cb1`). Les résultats sont dans [`reports/metrics/`](reports/metrics/). Détail complet, calibration par décile et réserves : [`docs/RESULTS_V1.md`](docs/RESULTS_V1.md).
+
+### Coefficients du modèle
+
+Les coefficients de la régression logistique (entraînée sur le jeu d'entraînement seul, intervalles par bootstrap par client) sont dans [`docs/COEFFICIENTS_V1.md`](docs/COEFFICIENTS_V1.md). Les variables sont fortement corrélées : les coefficients pris un à un ne sont pas interprétables, à l'exception de `n_invoices_total`. Cela n'affecte pas le classement mesuré sur le test.
 
 ## Limites
 
@@ -82,26 +88,30 @@ PYTHONPATH=src python -m customer_inactivity.features.build_dataset
 PYTHONPATH=src python -m customer_inactivity.models.validate
 PYTHONPATH=src python -m customer_inactivity.models.analyze
 PYTHONPATH=src python -m customer_inactivity.models.robustness
+PYTHONPATH=src python -m customer_inactivity.models.coefficients
 python -m pytest -q
 ```
 
-`evaluate_test.py` refuse volontairement de réévaluer le test une fois `reports/metrics/test_v1.csv` présent.
+`evaluate_test.py` refuse volontairement de réévaluer le test une fois `reports/metrics/test_v1.csv` présent. La répétition sur la validation se relance avec `PYTHONPATH=src python -m customer_inactivity.models.evaluate_test 2011-06-10`.
+
+Les tests tournent aussi automatiquement à chaque push et chaque pull request (GitHub Actions, `.github/workflows/ci.yml`), sans les données.
 
 ## Structure
 
 ```
-docs/        provenance, règles de nettoyage, décisions et plans datés
+docs/        provenance, règles de nettoyage, décisions, plans datés, résultats
 sql/         requêtes SQL des variables et des étiquettes (exécutées avec DuckDB)
 src/customer_inactivity/
   data/      conversion, consolidation, nettoyage
   audit/     audits de qualité et de la cible (lecture seule)
   features/  variables et jeu de données (sans fuite)
-  models/    validation, analyse, robustesse, évaluation du test
+  models/    validation, analyse, robustesse, coefficients, évaluation du test
 tests/       tests anti-fuite des variables
 reports/     métriques
+.github/     intégration continue (pytest)
 ```
 
 ## Suites prévues
 
-- Interprétation du modèle (coefficients de la régression logistique).
-- Sauvegarde du modèle et, éventuellement, une application Streamlit.
+- Sauvegarde du modèle (`joblib`) et, éventuellement, une application Streamlit.
+- Piste V2 : retirer les variables redondantes (colinéarité), à valider sans réutiliser le test déjà consommé.
