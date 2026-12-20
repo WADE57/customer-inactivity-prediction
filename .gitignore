@@ -222,7 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-cat >> .gitignore <<'EOF'
 
 # Project data: keep raw datasets and generated files out of Git
 data/raw/*
