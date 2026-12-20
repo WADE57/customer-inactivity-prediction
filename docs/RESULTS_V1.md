@@ -107,9 +107,13 @@ Le PR-AUC baisse entre validation (0,7547) et test (0,6310), mais p baisse aussi
 
 ## 7. Reproduction
 
+Depuis la racine du dépôt, une fois les données préparées comme décrit dans le README :
+
 ```bash
-python -m customer_inactivity.features.build_dataset
-python -m customer_inactivity.models.evaluate_test
+PYTHONPATH=src python -m customer_inactivity.features.build_dataset
+PYTHONPATH=src python -m customer_inactivity.models.evaluate_test 2011-06-10
 ```
 
-Les sorties sont écrites dans `reports/metrics/test_v1.csv` et `reports/metrics/test_calibration_v1.csv`. Le script de test ne doit pas être relancé pour « essayer » d'autres réglages : le test a servi une fois.
+La seconde commande est la répétition sur la validation : elle vérifie que le code redonne les résultats de validation (PR-AUC 0,7547, référence 0,6382) et réécrit `reports/metrics/rehearsal_val_v1.csv`.
+
+Le test lui-même a été lancé une seule fois, avec la même commande et la date `2011-09-09`, au commit `c369cb1`. Le script refuse de le relancer tant que `reports/metrics/test_v1.csv` existe, et exige que le script soit commité. Ce fichier ne doit pas être supprimé pour « essayer » d'autres réglages : le test a servi une fois.
