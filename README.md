@@ -4,6 +4,8 @@
 
 Customer inactivity prediction using transactional data, SQL and machine learning on the UCI Online Retail II dataset.
 
+**Application en ligne : https://customer-inactivity.streamlit.app/** (formulaire de saisie, niveau de risque par rang).
+
 ## Objectif
 
 Prédire quels clients d'un détaillant en ligne n'achèteront **rien dans les 90 jours** suivant une date de référence, à partir de leur seul historique d'achats. Il s'agit d'inactivité commerciale, pas de résiliation contractuelle : ce commerce n'a pas d'abonnement.
@@ -114,7 +116,7 @@ Les figures de `reports/figures/` sont tracées par `viz/make_figures` à partir
 
 ## Application
 
-`app/streamlit_app.py` est un formulaire (saisie manuelle des 11 variables d'un client, la 12ᵉ, le panier moyen, étant déduite). Il vérifie la cohérence des valeurs et affiche un **niveau de risque par rang**, c'est-à-dire la position du client parmi les 2 638 clients de référence de la validation, jamais une probabilité (non calibrée). Lancement en local : `pip install -r app/requirements.txt` puis `streamlit run app/streamlit_app.py`. L'application dépend de `streamlit` et `numpy` seulement, pas de scikit-learn. Un test automatique du formulaire (`tests/test_app.py`) tourne dans la CI.
+`app/streamlit_app.py` est un formulaire (saisie manuelle des 11 variables d'un client, la 12ᵉ, le panier moyen, étant déduite). Il vérifie la cohérence des valeurs et affiche un **niveau de risque par rang**, c'est-à-dire la position du client parmi les 2 638 clients de référence de la validation, jamais une probabilité (non calibrée). L'application est déployée sur [Streamlit Community Cloud](https://customer-inactivity.streamlit.app/). Lancement en local : `pip install -r app/requirements.txt` puis `streamlit run app/streamlit_app.py`. L'application dépend de `streamlit` et `numpy` seulement, pas de scikit-learn. Un test automatique du formulaire (`tests/test_app.py`) tourne dans la CI.
 
 ## Structure
 
@@ -135,5 +137,4 @@ reports/     métriques
 
 ## Suites prévues
 
-- Déployer l'application sur Streamlit Community Cloud.
 - Piste V2 : retirer les variables redondantes (colinéarité), à valider sans réutiliser le test déjà consommé.
