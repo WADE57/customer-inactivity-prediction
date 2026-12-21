@@ -11,3 +11,4 @@ ipykernel==7.4.0
 pytest==9.2.0
 pyarrow==26.0.1
 joblib==1.6.0
+streamlit==1.68.0
