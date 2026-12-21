@@ -108,7 +108,13 @@ Les tests tournent aussi automatiquement à chaque push et chaque pull request (
 
 Le modèle V1 (régression logistique entraînée sur le jeu d'entraînement seul) est écrit dans `models/logreg_v1.joblib` par `save_model`, après contrôle qu'il redonne la PR-AUC de validation et les coefficients publiés. Le fichier n'est pas versionné. Un fichier joblib dépend de la version de scikit-learn et ne doit être chargé que s'il provient d'une source de confiance.
 
+Le modèle est aussi exporté en JSON (`app/model_v1.json`, paramètres et 101 percentiles des scores de validation, aucune donnée client) par `PYTHONPATH=src python -m customer_inactivity.models.export_model`. `scoring.py` le lit avec numpy seul et redonne les prédictions de scikit-learn à 1e-9 près sur les 33 479 lignes d'entraînement et de validation.
+
 Les figures de `reports/figures/` sont tracées par `viz/make_figures` à partir des seuls CSV de `reports/metrics` (sans les données brutes) et sont versionnées pour s'afficher dans ce README.
+
+## Application
+
+`app/streamlit_app.py` est un formulaire (saisie manuelle des 11 variables d'un client, la 12ᵉ, le panier moyen, étant déduite). Il vérifie la cohérence des valeurs et affiche un **niveau de risque par rang**, c'est-à-dire la position du client parmi les 2 638 clients de référence de la validation, jamais une probabilité (non calibrée). Lancement en local : `pip install -r app/requirements.txt` puis `streamlit run app/streamlit_app.py`. L'application dépend de `streamlit` et `numpy` seulement, pas de scikit-learn. Un test automatique du formulaire (`tests/test_app.py`) tourne dans la CI.
 
 ## Structure
 
@@ -121,12 +127,13 @@ src/customer_inactivity/
   features/  variables et jeu de données (sans fuite)
   models/    validation, analyse, robustesse, coefficients, sauvegarde, évaluation du test
   viz/       figures tracées à partir des CSV de métriques
-tests/       tests anti-fuite des variables
+app/         application Streamlit et modèle exporté en JSON
+tests/       tests : anti-fuite, sauvegarde et export du modèle, figures, application
 reports/     métriques
 .github/     intégration continue (pytest)
 ```
 
 ## Suites prévues
 
-- Éventuellement, une application Streamlit qui charge `models/logreg_v1.joblib`. Elle devrait afficher un rang ou un niveau de risque plutôt qu'une probabilité, les probabilités n'étant pas calibrées.
+- Déployer l'application sur Streamlit Community Cloud.
 - Piste V2 : retirer les variables redondantes (colinéarité), à valider sans réutiliser le test déjà consommé.
