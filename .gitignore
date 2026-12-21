@@ -233,6 +233,7 @@ data/processed/*
 
 # Generated reports and model artifacts
 reports/figures/*
+!reports/figures/*.png
 !reports/figures/.gitkeep
 *.joblib
 *.pkl

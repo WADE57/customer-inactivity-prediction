@@ -45,6 +45,8 @@ Les décisions sont documentées avant les résultats, dans l'ordre des commits 
 
 Le gradient boosting ne dépasse la régression logistique que de 0,002, moins que le seuil de 0,01 fixé à l'avance : la **régression logistique** est retenue, car plus simple.
 
+![PR-AUC du modèle et de la référence dans six variantes de la validation](reports/figures/robustesse.png)
+
 ### Test (T = 2011-09-09, 2 775 clients, 38,5 % d'inactifs)
 
 | Mesure | Valeur |
@@ -59,9 +61,15 @@ Le gradient boosting ne dépasse la régression logistique que de 0,002, moins q
 
 Le test a été évalué une seule fois, avec le script committé au préalable (commit `c369cb1`). Les résultats sont dans [`reports/metrics/`](reports/metrics/). Détail complet, calibration par décile et réserves : [`docs/RESULTS_V1.md`](docs/RESULTS_V1.md).
 
+![PR-AUC des modèles en validation, puis du modèle contre la référence et le seuil au test](reports/figures/pr_auc.png)
+
+![Calibration par décile : le modèle sous-estime l'inactivité en validation et la surestime au test](reports/figures/calibration.png)
+
 ### Coefficients du modèle
 
 Les coefficients de la régression logistique (entraînée sur le jeu d'entraînement seul, intervalles par bootstrap par client) sont dans [`docs/COEFFICIENTS_V1.md`](docs/COEFFICIENTS_V1.md). Les variables sont fortement corrélées : les coefficients pris un à un ne sont pas interprétables, à l'exception de `n_invoices_total`. Cela n'affecte pas le classement mesuré sur le test.
+
+![Coefficients de la régression logistique avec intervalles à 95 %](reports/figures/coefficients.png)
 
 ## Limites
 
@@ -90,6 +98,7 @@ PYTHONPATH=src python -m customer_inactivity.models.analyze
 PYTHONPATH=src python -m customer_inactivity.models.robustness
 PYTHONPATH=src python -m customer_inactivity.models.coefficients
 PYTHONPATH=src python -m customer_inactivity.models.save_model
+PYTHONPATH=src python -m customer_inactivity.viz.make_figures
 python -m pytest -q
 ```
 
@@ -98,6 +107,8 @@ python -m pytest -q
 Les tests tournent aussi automatiquement à chaque push et chaque pull request (GitHub Actions, `.github/workflows/ci.yml`), sans les données.
 
 Le modèle V1 (régression logistique entraînée sur le jeu d'entraînement seul) est écrit dans `models/logreg_v1.joblib` par `save_model`, après contrôle qu'il redonne la PR-AUC de validation et les coefficients publiés. Le fichier n'est pas versionné. Un fichier joblib dépend de la version de scikit-learn et ne doit être chargé que s'il provient d'une source de confiance.
+
+Les figures de `reports/figures/` sont tracées par `viz/make_figures` à partir des seuls CSV de `reports/metrics` (sans les données brutes) et sont versionnées pour s'afficher dans ce README.
 
 ## Structure
 
@@ -109,6 +120,7 @@ src/customer_inactivity/
   audit/     audits de qualité et de la cible (lecture seule)
   features/  variables et jeu de données (sans fuite)
   models/    validation, analyse, robustesse, coefficients, sauvegarde, évaluation du test
+  viz/       figures tracées à partir des CSV de métriques
 tests/       tests anti-fuite des variables
 reports/     métriques
 .github/     intégration continue (pytest)
