@@ -116,6 +116,8 @@ Les figures de `reports/figures/` sont tracées par `viz/make_figures` à partir
 
 ## Application
 
+![Application Streamlit : un client au niveau de risque élevé](docs/images/app.png)
+
 `app/streamlit_app.py` est un formulaire (saisie manuelle des 11 variables d'un client, la 12ᵉ, le panier moyen, étant déduite). Il vérifie la cohérence des valeurs et affiche un **niveau de risque par rang**, c'est-à-dire la position du client parmi les 2 638 clients de référence de la validation, jamais une probabilité (non calibrée). L'application est déployée sur [Streamlit Community Cloud](https://customer-inactivity.streamlit.app/). Lancement en local : `pip install -r app/requirements.txt` puis `streamlit run app/streamlit_app.py`. L'application dépend de `streamlit` et `numpy` seulement, pas de scikit-learn. Un test automatique du formulaire (`tests/test_app.py`) tourne dans la CI.
 
 ## Structure
