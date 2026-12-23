@@ -2,12 +2,6 @@
 
 [![CI](https://github.com/WADE57/customer-inactivity-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/WADE57/customer-inactivity-prediction/actions/workflows/ci.yml)
 
-Customer inactivity prediction using transactional data, SQL and machine learning on the UCI Online Retail II dataset.
-
-# customer-inactivity-prediction
-
-[![CI](https://github.com/WADE57/customer-inactivity-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/WADE57/customer-inactivity-prediction/actions/workflows/ci.yml)
-
 Quels clients d'une boutique en ligne vont arrêter d'acheter dans les trois prochains mois ? J'ai essayé d'y répondre avec les données d'un vrai détaillant britannique (UCI Online Retail II), en SQL et en Python.
 
 **Application en ligne : https://customer-inactivity.streamlit.app/** (on saisit l'historique d'un client, elle indique son niveau de risque).
