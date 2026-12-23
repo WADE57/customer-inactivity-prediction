@@ -25,7 +25,7 @@ Ce qui m'importait surtout, c'était la méthode : écrire les règles avant de 
 
 **Cible.** À une date T, un client est éligible s'il a acheté dans les 180 jours avant T. Il est inactif s'il n'achète rien dans les 90 jours qui suivent.
 
-**Variables.** Douze au total : récence, ancienneté, fréquence, montants, produits distincts, retours. Chacune n'utilise que des achats antérieurs à T. Quatre tests automatiques vérifient qu'aucune ne regarde après.
+**Variables.** Douze au total : récence, ancienneté, fréquence, montants, produits distincts, retours. Chacune n'utilise que des achats antérieurs à T. Des tests vérifient les variables et les étiquettes ; l’un d’eux confirme que les variables ne changent pas lorsqu’on ajoute des achats postérieurs à T.
 
 **Découpage dans le temps.** Entraînement sur des dates T mensuelles du 2010-06-10 au 2011-03-10, validation à T = 2011-06-10, test à T = 2011-09-09, évalué une seule fois.
 
